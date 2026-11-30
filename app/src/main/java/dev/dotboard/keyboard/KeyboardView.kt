@@ -788,7 +788,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     private fun onPointerMove(p: Pointer, x: Float, y: Float) {
         if (p.keyIndex < 0) return
         if (p.moreKeysActive) {
-            popups.updateMoreKeys(x)
+            popups.updateMoreKeys(x, y)
             return
         }
         val key = keys[p.keyIndex]
