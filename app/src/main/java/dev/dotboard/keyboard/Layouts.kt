@@ -11,12 +11,6 @@ import java.util.Locale
 object Layouts {
     const val ROW_UNITS = 10f
 
-    /** Long-press comma: two rows of popular emoji above the punctuation row. */
-    val COMMA_EMOJI = listOf(
-        "😂", "❤️", "😍", "👍", "🙏", "😭", "🔥", "😊",
-        "🥰", "😘", "😅", "🤣", "👏", "💀", "✨", "🎉",
-    )
-
     private val digits = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0")
 
     // ---------------------------------------------------------------- English
@@ -100,8 +94,8 @@ object Layouts {
             page == Page.SYMBOLS_2 -> ch("<", "‹", "≤", "«")
             mode.kind == FieldKind.EMAIL -> ch("@")
             mode.kind == FieldKind.URI -> ch("/")
-            language == Language.GEORGIAN -> ch(",", *(COMMA_EMOJI + listOf(",", "„", "“", ";", ":", "-")).toTypedArray())
-            else -> ch(",", *(COMMA_EMOJI + listOf(",", ";", ":", "'", "\"", "-")).toTypedArray())
+            // Long-press comma opens the full emoji keyboard (like Gboard).
+            else -> Key(KeyKind.CHAR, ",", hint = "☺", opensEmoji = true)
         }
         val rightPunct = when (page) {
             Page.SYMBOLS_2 -> ch(">", "›", "≥", "»")

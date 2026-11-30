@@ -853,7 +853,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         val key = keys[p.keyIndex]
         val wantsLongPress = key.moreKeysFor(isShifted).isNotEmpty() ||
             key.kind == KeyKind.SPACE || key.kind == KeyKind.LANGUAGE ||
-            key.kind == KeyKind.SHIFT || key.kind == KeyKind.TO_SYMBOLS
+            key.kind == KeyKind.SHIFT || key.kind == KeyKind.TO_SYMBOLS || key.opensEmoji
         if (!wantsLongPress) return
         longPressTarget = p
         postDelayed(longPressRunnable, LONG_PRESS_MS)

@@ -24,6 +24,8 @@ class Key(
     val shiftedMoreKeys: List<String> = moreKeys,
     /** Small corner label that advertises the first long-press alternative. */
     val hint: String? = null,
+    /** Long-press opens the emoji keyboard (comma). */
+    val opensEmoji: Boolean = false,
 ) {
     val isModifierStyled: Boolean
         get() = kind != KeyKind.CHAR && kind != KeyKind.SPACE && kind != KeyKind.ENTER

@@ -18,6 +18,7 @@ import dev.dotboard.clipboard.ClipState
 import dev.dotboard.clipboard.ClipboardController
 import dev.dotboard.clipboard.ToolbarConfig
 import dev.dotboard.clipboard.ToolbarView
+import dev.dotboard.emoji.EmojiPanelView
 import dev.dotboard.feedback.HapticEngine
 import dev.dotboard.feedback.SoundEngine
 import dev.dotboard.keyboard.Key
@@ -51,7 +52,7 @@ import kotlinx.coroutines.runBlocking
  * Privacy: nothing typed or pasted is logged, stored or sent anywhere. The app requests no
  * permissions at all (not even INTERNET).
  */
-class DotboardIme : InputMethodService(), KeyboardView.Listener, ToolbarView.Listener {
+class DotboardIme : InputMethodService(), KeyboardView.Listener, ToolbarView.Listener, EmojiPanelView.Listener {
 
     private val scope = MainScope()
     private lateinit var repository: SettingsRepository
@@ -65,6 +66,7 @@ class DotboardIme : InputMethodService(), KeyboardView.Listener, ToolbarView.Lis
     private var themeAnimator: ValueAnimator? = null
     private var keyboardView: KeyboardView? = null
     private var toolbar: ToolbarView? = null
+    private var emojiPanel: EmojiPanelView? = null
 
     private val shift = ShiftState()
     private var mode = EditorMode.DEFAULT
@@ -104,11 +106,13 @@ class DotboardIme : InputMethodService(), KeyboardView.Listener, ToolbarView.Lis
         keyboardView?.cancelAllPointers()
         val kv = KeyboardView(this, this)
         val tb = ToolbarView(this, this)
+        val ep = EmojiPanelView(this, this).apply { visibility = View.GONE }
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             addView(tb, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             addView(kv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(ep, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             // Keys must never sit under the nav buttons / gesture bar. See applySystemBarPadding().
             ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
                 applySystemBarPadding()
@@ -126,6 +130,7 @@ class DotboardIme : InputMethodService(), KeyboardView.Listener, ToolbarView.Lis
         root = container
         keyboardView = kv
         toolbar = tb
+        emojiPanel = ep
         applySettingsToViews()
         updateLayout()
         return container
@@ -191,6 +196,7 @@ class DotboardIme : InputMethodService(), KeyboardView.Listener, ToolbarView.Lis
 
     override fun onFinishInputView(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
+        showEmojiPanel(false)
         inputViewActive = false
         clipboard.stop()
         toolbar?.clip = ClipState.EMPTY
@@ -294,6 +300,7 @@ class DotboardIme : InputMethodService(), KeyboardView.Listener, ToolbarView.Lis
     private fun paint(theme: KeyboardTheme) {
         background?.theme = theme
         keyboardView?.theme = theme
+        emojiPanel?.theme = theme
         toolbar?.theme = theme
     }
 
@@ -370,6 +377,13 @@ class DotboardIme : InputMethodService(), KeyboardView.Listener, ToolbarView.Lis
             onOpenSettings()
             true
         }
+        KeyKind.CHAR -> if (key.opensEmoji) {
+            haptic(long = true)
+            showEmojiPanel(true)
+            true
+        } else {
+            false
+        }
         else -> false
     }
 
@@ -444,6 +458,38 @@ class DotboardIme : InputMethodService(), KeyboardView.Listener, ToolbarView.Lis
         haptic(long = false)
         clipboard.refresh()
     }
+
+    // ------------------------------------------------------------------ emoji keyboard
+
+    private fun showEmojiPanel(show: Boolean) {
+        val kv = keyboardView ?: return
+        val ep = emojiPanel ?: return
+        if (show == (ep.visibility == View.VISIBLE)) return
+        if (show) {
+            kv.cancelAllPointers()
+            ep.panelHeight = kv.height
+            ep.onShown()
+            kv.visibility = View.GONE
+            ep.visibility = View.VISIBLE
+        } else {
+            ep.visibility = View.GONE
+            kv.visibility = View.VISIBLE
+        }
+    }
+
+    override fun onEmojiFeedback() {
+        if (settings.soundEnabled) sound.play(SoundEngine.Kind.STANDARD)
+        haptic(long = false)
+    }
+
+    override fun onEmoji(emoji: String) {
+        currentInputConnection?.commitText(emoji, 1)
+        lastSpaceTime = 0L
+    }
+
+    override fun onEmojiDelete() = handleDelete()
+
+    override fun onEmojiExit() = showEmojiPanel(false)
 
     private fun copyToClipboard(text: String) {
         val cm = getSystemService(android.content.ClipboardManager::class.java) ?: return
