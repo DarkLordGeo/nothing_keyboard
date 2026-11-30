@@ -423,12 +423,9 @@ class DotboardIme : InputMethodService(), KeyboardView.Listener, ToolbarView.Lis
                     toolbar?.confirm(action)
                 }
             }
+            // By user request, Cut only removes the selection; the clipboard is left untouched.
             ToolbarView.SelectionAction.CUT -> {
-                val selected = ic.getSelectedText(0)?.toString()
-                if (!selected.isNullOrEmpty()) {
-                    copyToClipboard(selected)
-                    ic.commitText("", 1) // replaces (deletes) the selection
-                }
+                if (!ic.getSelectedText(0).isNullOrEmpty()) ic.commitText("", 1)
             }
             ToolbarView.SelectionAction.PASTE -> {
                 val text = clipboard.currentText()
