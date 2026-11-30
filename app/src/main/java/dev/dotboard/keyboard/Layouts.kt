@@ -95,7 +95,7 @@ object Layouts {
             mode.kind == FieldKind.EMAIL -> ch("@")
             mode.kind == FieldKind.URI -> ch("/")
             // Long-press comma opens the full emoji keyboard (like Gboard).
-            else -> Key(KeyKind.CHAR, ",", hint = "☺", opensEmoji = true)
+            else -> Key(KeyKind.CHAR, ",", opensEmoji = true)
         }
         val rightPunct = when (page) {
             Page.SYMBOLS_2 -> ch(">", "›", "≥", "»")

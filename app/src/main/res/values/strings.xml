@@ -66,6 +66,7 @@
     <string name="sel_copy">Copy</string>
     <string name="sel_copied">Copied ✓</string>
     <string name="paste_done">Pasted</string>
+    <string name="emoji_recent_empty">Emoji you use will appear here</string>
     <string name="clip_empty">Clipboard is empty</string>
     <string name="clip_hidden">Clipboard hidden</string>
     <string name="clip_sensitive">•••••••• Sensitive · tap to paste</string>

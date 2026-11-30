@@ -71,6 +71,14 @@ object Icons {
         moveTo(8.8f, 15.8f); lineTo(13.2f, 15.8f)
     }
 
+    /** Smiley for the emoji shortcut on the comma key. */
+    val smiley: Path = Path().apply {
+        addCircle(12f, 12f, 8.6f, Path.Direction.CW)
+        moveTo(9.1f, 9.6f); lineTo(9.1f, 10.4f)
+        moveTo(14.9f, 9.6f); lineTo(14.9f, 10.4f)
+        moveTo(8.4f, 13.6f); quadTo(12f, 17.6f, 15.6f, 13.6f)
+    }
+
     val close: Path = Path().apply {
         moveTo(7.5f, 7.5f); lineTo(16.5f, 16.5f)
         moveTo(16.5f, 7.5f); lineTo(7.5f, 16.5f)

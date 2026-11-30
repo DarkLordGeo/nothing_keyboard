@@ -78,6 +78,10 @@ class EmojiPanelView(context: Context, private val listener: Listener) : View(co
         textSize = KeyboardTokens.FUNCTION_LABEL_DP * d
     }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val emptyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        textSize = 13f * d
+    }
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
@@ -87,8 +91,8 @@ class EmojiPanelView(context: Context, private val listener: Listener) : View(co
 
     private fun rebuild() {
         val list = ArrayList<Section>()
-        val recent = recents.items()
-        if (recent.isNotEmpty()) list.add(Section("🕘", "RECENT", recent))
+        // Recent is always the first tab; empty until the first emoji is used.
+        list.add(Section("🕘", "RECENT", recents.items()))
         for (c in EmojiCatalog.renderable(emojiPaint)) list.add(Section(c.icon, c.title.uppercase(), c.emojis))
         sections = list
         layoutSections()
@@ -104,7 +108,7 @@ class EmojiPanelView(context: Context, private val listener: Listener) : View(co
         for (s in sections) {
             s.top = y
             s.rowsTop = y + headerH
-            y = s.rowsTop + ((s.emojis.size + columns - 1) / columns) * cellH
+            y = s.rowsTop + maxOf(1, (s.emojis.size + columns - 1) / columns) * cellH
         }
         contentH = y + 8f * d
         scrollPos = scrollPos.coerceIn(0f, maxScroll())
@@ -125,8 +129,9 @@ class EmojiPanelView(context: Context, private val listener: Listener) : View(co
     /** Called when the panel opens: refresh recents and start at the top. */
     fun onShown() {
         scroller.forceFinished(true)
-        scrollPos = 0f
         rebuild()
+        // Open on Recent when there is history, otherwise on the first real category.
+        scrollPos = if (sections.first().emojis.isNotEmpty()) 0f else sections.getOrNull(1)?.top?.coerceIn(0f, maxScroll()) ?: 0f
         invalidate()
     }
 
@@ -150,6 +155,11 @@ class EmojiPanelView(context: Context, private val listener: Listener) : View(co
             if (sectionBottom < viewTop || s.top > viewBottom) continue
             headerPaint.color = t.hintText
             canvas.drawText(s.title, 12f * d, s.top + headerH * 0.68f, headerPaint)
+            if (s.emojis.isEmpty()) {
+                emptyPaint.color = t.hintText
+                canvas.drawText(context.getString(dev.dotboard.R.string.emoji_recent_empty), width / 2f,
+                    s.rowsTop + cellH / 2f - (emptyPaint.ascent() + emptyPaint.descent()) / 2f, emptyPaint)
+            }
             val firstRow = ((viewTop - s.rowsTop) / cellH).toInt().coerceAtLeast(0)
             val lastRow = ((viewBottom - s.rowsTop) / cellH).toInt()
             for (row in firstRow..lastRow) {

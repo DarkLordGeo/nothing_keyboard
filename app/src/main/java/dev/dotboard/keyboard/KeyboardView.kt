@@ -422,6 +422,12 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 labelPaint.color = fg(t.keyText)
                 labelPaint.textSize = labelSize(label, r)
                 drawCentered(canvas, label, cx, cy, labelPaint)
+                if (k.opensEmoji) {
+                    // Small line smiley in the lower-right corner advertises the emoji keyboard.
+                    iconStroke.color = fgHint(t.hintText)
+                    val sz = 11.5f * d
+                    Icons.draw(canvas, Icons.smiley, r.right - sz / 2f - 4f * d, r.bottom - sz / 2f - 4f * d, sz, iconStroke)
+                }
                 val hint = k.hint
                 if (hint != null && layout?.page == Page.ALPHA) {
                     hintPaint.color = fgHint(t.hintText)
