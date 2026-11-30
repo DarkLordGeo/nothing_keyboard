@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dotboard</string>
+    <string name="ime_name">Dotboard</string>
+    <string name="tagline">A quiet, precise keyboard.</string>
+
+    <!-- Settings sections -->
+    <string name="section_setup">Get started</string>
+    <string name="section_try">Try it</string>
+    <string name="section_appearance">Appearance</string>
+    <string name="section_sound">Sound</string>
+    <string name="section_haptics">Haptics</string>
+    <string name="section_clipboard">Clipboard</string>
+    <string name="section_lighting">Lighting</string>
+    <string name="pref_realistic">Realistic keys</string>
+    <string name="pref_realistic_desc">3D keycaps with shadows that sink when pressed. Works with every theme.</string>
+    <string name="pref_rgb_mode">Effect</string>
+    <string name="pref_rgb_color">Colour</string>
+    <string name="pref_rgb_brightness">Brightness</string>
+    <string name="pref_rgb_speed">Speed</string>
+    <string name="pref_rgb_reactive">Reactive ripple</string>
+    <string name="pref_rgb_reactive_desc">Pressed keys light up and send a ripple across the board.</string>
+    <string name="lighting_footer">\"Theme\" keeps each theme\'s own lighting. Effects look best on dark themes. Wave and Breathing animate only while the keyboard is open and stop when system animations are off.</string>
+    <string name="section_typing">Typing</string>
+    <string name="section_languages">Languages</string>
+
+    <string name="setup_enable">Enable Dotboard in system settings</string>
+    <string name="setup_enable_action">Enable</string>
+    <string name="setup_select">Choose Dotboard as your keyboard</string>
+    <string name="setup_select_action">Choose</string>
+    <string name="try_placeholder">Type something…</string>
+    <string name="try_password_placeholder">Password field (previews hidden)</string>
+
+    <string name="pref_sound">Keyboard sounds</string>
+    <string name="pref_sound_desc">Soft click on every key. Silent when the phone is on silent or vibrate.</string>
+    <string name="pref_volume">Volume</string>
+    <string name="pref_sound_profile">Sound</string>
+    <string name="pref_haptics">Haptic feedback</string>
+    <string name="pref_haptics_desc">Short tap on every key. Follows the system touch-vibration setting.</string>
+    <string name="pref_strip">Clipboard strip</string>
+    <string name="pref_strip_desc">Shows the latest copied text above the keys. Tap it to paste.</string>
+    <string name="pref_paste">Paste button</string>
+    <string name="pref_paste_desc">A dedicated button that pastes the clipboard.</string>
+    <string name="clipboard_privacy">The clipboard is only read while the keyboard is open. Previews are hidden in password fields and for content marked sensitive. Nothing is stored, logged or uploaded.</string>
+    <string name="pref_popup">Key pop-up</string>
+    <string name="pref_popup_desc">Enlarged preview of the key you press. Never shown in password fields.</string>
+    <string name="pref_autocap">Auto-capitalisation</string>
+    <string name="pref_autocap_desc">Off by default. When on, capitalises the first letter of sentences where the app asks for it.</string>
+    <string name="pref_double_space">Double-space period</string>
+    <string name="pref_double_space_desc">Tap space twice to insert a period and a space.</string>
+    <string name="lang_english">English</string>
+    <string name="lang_english_desc">QWERTY</string>
+    <string name="lang_georgian">ქართული · Georgian</string>
+    <string name="lang_georgian_desc">Standard Georgian QWERTY. Shift gives ჭ ღ თ შ ჟ ძ ჩ.</string>
+    <string name="languages_hint">Tap the globe key to switch language. Long-press it, or the space bar, to switch to another keyboard app. Long-press ?123 to open these settings.</string>
+    <string name="privacy_footer">Dotboard has no internet permission, no analytics and no account. Everything stays on your phone.</string>
+
+    <!-- Clipboard strip -->
+    <string name="paste">Paste</string>
+    <string name="sel_select_all">Select all</string>
+    <string name="sel_cut">Cut</string>
+    <string name="sel_copy">Copy</string>
+    <string name="paste_done">Pasted</string>
+    <string name="clip_empty">Clipboard is empty</string>
+    <string name="clip_hidden">Clipboard hidden</string>
+    <string name="clip_sensitive">•••••••• Sensitive · tap to paste</string>
+    <string name="clip_tap_to_paste">Tap to paste clipboard</string>
+
+    <!-- Accessibility -->
+    <string name="a11y_space">Space</string>
+    <string name="a11y_delete">Delete</string>
+    <string name="a11y_shift">Shift</string>
+    <string name="a11y_shift_on">Shift on</string>
+    <string name="a11y_caps_lock_on">Caps lock on</string>
+    <string name="a11y_enter">Enter</string>
+    <string name="a11y_symbols">Symbols</string>
+    <string name="a11y_letters">Letters</string>
+    <string name="a11y_language">Switch language</string>
+    <string name="a11y_paste">Paste</string>
+    <string name="a11y_hide_clip">Hide clipboard preview</string>
+    <string name="a11y_paste_clip">Paste: %1$s</string>
+</resources>
