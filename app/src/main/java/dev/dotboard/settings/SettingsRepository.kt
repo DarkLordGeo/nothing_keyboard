@@ -32,6 +32,8 @@ data class KeyboardSettings(
     val georgianEnabled: Boolean = true,
     val language: Language = Language.ENGLISH,
     val style: StyleOptions = StyleOptions(),
+    /** "system" or "fluent" — how emoji look inside Dotboard's emoji keyboard. */
+    val emojiStyle: String = "system",
 )
 
 // Single DataStore instance per process. The IME service and the settings activity share the
@@ -55,6 +57,7 @@ class SettingsRepository(context: Context) {
         val GEORGIAN = booleanPreferencesKey("georgian_enabled")
         val LANGUAGE = stringPreferencesKey("language")
         val REALISTIC = booleanPreferencesKey("realistic_keys")
+        val EMOJI_STYLE = stringPreferencesKey("emoji_style")
         val RGB_MODE = stringPreferencesKey("rgb_mode")
         val RGB_COLOR = androidx.datastore.preferences.core.intPreferencesKey("rgb_color")
         val RGB_REACTIVE = booleanPreferencesKey("rgb_reactive")
@@ -77,6 +80,7 @@ class SettingsRepository(context: Context) {
             doubleSpacePeriod = p[Keys.DOUBLE_SPACE] ?: d.doubleSpacePeriod,
             georgianEnabled = p[Keys.GEORGIAN] ?: d.georgianEnabled,
             language = Language.fromTag(p[Keys.LANGUAGE]),
+            emojiStyle = p[Keys.EMOJI_STYLE] ?: d.emojiStyle,
             style = StyleOptions().let { ds ->
                 StyleOptions(
                     realisticKeys = p[Keys.REALISTIC] ?: ds.realisticKeys,
@@ -104,6 +108,7 @@ class SettingsRepository(context: Context) {
         it[Keys.GEORGIAN] = v
         if (!v) it[Keys.LANGUAGE] = Language.ENGLISH.tag
     }
+    suspend fun setEmojiStyle(v: String) = store.edit { it[Keys.EMOJI_STYLE] = v }
     suspend fun setRealisticKeys(v: Boolean) = store.edit { it[Keys.REALISTIC] = v }
     suspend fun setRgbMode(v: RgbMode) = store.edit { it[Keys.RGB_MODE] = v.id }
     suspend fun setRgbColor(v: Int) = store.edit { it[Keys.RGB_COLOR] = v }

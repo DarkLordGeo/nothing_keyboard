@@ -56,6 +56,7 @@ Lint flags newer versions; staying on the AGP 8 line is deliberate.
 - Click sounds: synthesized from scratch by `tools/generate_sounds.py`; no samples, no Apple assets.
 - Doto font: SIL Open Font License 1.1 (google/fonts, `ofl/doto`), bundled in `assets/fonts` with its licence in `tools/DOTO_OFL.txt`. Nothing's own NDot font was not used because it is proprietary.
 - Icons: hand-drawn stroke paths in `Icons.kt`; no third-party icon sets.
+- Fluent Emoji 3D (optional emoji style): © Microsoft, MIT licence (`tools/FLUENT_EMOJI_LICENSE.txt`). The 64 px WebP files are fetched by `tools/fetch_fluent_emoji.py`. Apple's emoji were not used: they are licensed only for Apple platforms, and third-party "community" packs don't change that.
 - LatinIME (Apache-2.0) was a reference only; no code was copied.
 
 ## Rejected options

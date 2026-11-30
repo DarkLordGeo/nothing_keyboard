@@ -41,6 +41,30 @@ class EmojiPanelView(context: Context, private val listener: Listener) : View(co
             invalidate()
         }
 
+    /** "fluent" draws Microsoft Fluent 3D images (bundled, MIT); anything else uses the system font. */
+    var emojiStyle: String = "system"
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+    private val images = FluentImages(context)
+    private val imgRect = RectF()
+
+    /** Draws one emoji centred at (cx, cy), as a Fluent image when available, else as text. */
+    private fun drawEmoji(canvas: Canvas, emoji: String, cx: Float, cy: Float, paint: Paint) {
+        val bmp = if (emojiStyle == "fluent") images.get(emoji) else null
+        if (bmp != null) {
+            val half = paint.textSize * 0.6f
+            imgRect.set(cx - half, cy - half, cx + half, cy + half)
+            canvas.drawBitmap(bmp, null, imgRect, bitmapPaint)
+        } else {
+            val fm = paint.fontMetrics
+            canvas.drawText(emoji, cx, cy - (fm.ascent + fm.descent) / 2f, paint)
+        }
+    }
+    private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+
     /** Height to occupy — the IME passes the letter keyboard's height so nothing jumps. */
     var panelHeight = 0
         set(value) {
@@ -151,7 +175,7 @@ class EmojiPanelView(context: Context, private val listener: Listener) : View(co
         val viewBottom = scrollPos + gh
         val fm = emojiPaint.fontMetrics
         for ((si, s) in sections.withIndex()) {
-            val sectionBottom = s.rowsTop + ((s.emojis.size + columns - 1) / columns) * cellH
+            val sectionBottom = s.rowsTop + maxOf(1, (s.emojis.size + columns - 1) / columns) * cellH
             if (sectionBottom < viewTop || s.top > viewBottom) continue
             headerPaint.color = t.hintText
             canvas.drawText(s.title, 12f * d, s.top + headerH * 0.68f, headerPaint)
@@ -173,7 +197,7 @@ class EmojiPanelView(context: Context, private val listener: Listener) : View(co
                         tmp.set(cx - cellW / 2f + 2f * d, top + 2f * d, cx + cellW / 2f - 2f * d, top + cellH - 2f * d)
                         canvas.drawRoundRect(tmp, 10f * d, 10f * d, fill)
                     }
-                    canvas.drawText(s.emojis[i], cx, top + cellH / 2f - (fm.ascent + fm.descent) / 2f, emojiPaint)
+                    drawEmoji(canvas, s.emojis[i], cx, top + cellH / 2f, emojiPaint)
                 }
             }
         }
@@ -235,7 +259,9 @@ class EmojiPanelView(context: Context, private val listener: Listener) : View(co
                 canvas.drawCircle(tr.centerX(), tr.centerY(), rad, fill)
             }
             tabPaint.alpha = if (i == cur) 255 else 150
-            canvas.drawText(sections[i].icon, tr.centerX(), tr.centerY() - (fm.ascent + fm.descent) / 2f, tabPaint)
+            bitmapPaint.alpha = tabPaint.alpha
+            drawEmoji(canvas, sections[i].icon, tr.centerX(), tr.centerY(), tabPaint)
+            bitmapPaint.alpha = 255
         }
         tabPaint.alpha = 255
         tabPaint.textSize = oldSize
@@ -380,5 +406,35 @@ internal object EmojiCatalog {
         cached ?: EmojiData.categories.map { c ->
             EmojiCategory(c.id, c.icon, c.title, c.emojis.filter { paint.hasGlyph(it) })
         }.filter { it.emojis.isNotEmpty() }.also { cached = it }
+    }
+}
+
+/** Loads bundled Fluent 3D emoji (assets/emoji/fluent/<codepoints>.webp) with a small LRU cache. */
+internal class FluentImages(context: android.content.Context) {
+    private val assets = context.applicationContext.assets
+    private val available: Set<String> by lazy {
+        (runCatching { assets.list("emoji/fluent") }.getOrNull() ?: emptyArray()).map { it.removeSuffix(".webp") }.toSet()
+    }
+    private val cache = android.util.LruCache<String, android.graphics.Bitmap>(320)
+
+    fun get(emoji: String): android.graphics.Bitmap? {
+        val key = buildString {
+            var i = 0
+            while (i < emoji.length) {
+                val cp = emoji.codePointAt(i)
+                if (cp != 0xFE0F && cp != 0xFE0E) {
+                    if (isNotEmpty()) append('_')
+                    append(Integer.toHexString(cp))
+                }
+                i += Character.charCount(cp)
+            }
+        }
+        cache.get(key)?.let { return it }
+        if (key !in available) return null
+        val bmp = runCatching {
+            assets.open("emoji/fluent/$key.webp").use { android.graphics.BitmapFactory.decodeStream(it) }
+        }.getOrNull() ?: return null
+        cache.put(key, bmp)
+        return bmp
     }
 }

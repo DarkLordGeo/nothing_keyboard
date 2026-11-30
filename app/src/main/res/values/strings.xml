@@ -21,6 +21,11 @@
     <string name="pref_rgb_reactive">Reactive ripple</string>
     <string name="pref_rgb_reactive_desc">Pressed keys light up and send a ripple across the board.</string>
     <string name="lighting_footer">\"Theme\" keeps each theme\'s own lighting. Effects look best on dark themes. Wave and Breathing animate only while the keyboard is open and stop when system animations are off.</string>
+    <string name="section_emoji">Emoji</string>
+    <string name="pref_emoji_style">Emoji style</string>
+    <string name="emoji_style_system">System</string>
+    <string name="emoji_style_fluent">Fluent 3D</string>
+    <string name="emoji_style_footer">Changes how emoji look in Dotboard\'s emoji keyboard (long-press comma). Apps and the people you message still see the phone\'s own emoji. Fluent 3D by Microsoft, MIT licence; emoji without a Fluent version use the system style.</string>
     <string name="section_typing">Typing</string>
     <string name="section_languages">Languages</string>
 

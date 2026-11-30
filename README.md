@@ -25,6 +25,7 @@ Captured on the Nothing phone. Clipboard previews are pixelated for privacy.
 - **Realistic keys:** an on/off switch that gives any theme 3D keycaps.
 - **RGB lighting (AULA-style):** Off, Static, Spectrum, Wave and Breathing, with your own colour, speed and brightness, plus a reactive ripple on key press.
 - **TrackPoint (ThinkPad theme):** push the red nub between G, H and B to move the cursor; push harder to move faster. With Shift on, it selects text.
+- **Emoji keyboard:** long-press comma. It has categories, a Recent tab and flags, and a choice of System or **Fluent 3D** emoji style (Microsoft, MIT licence; only the picker changes, since apps show the phone's own emoji).
 - **Selection actions:** when text is selected, the toolbar shows Select all · Cut · Paste · Copy.
 - **6 sound profiles:** Soft, Crisp, Thock, Typewriter, Bubble and Wood. All are original sounds synthesized by `tools/generate_sounds.py`, played through a preloaded `SoundPool`, with a volume slider and loudness-matched profiles.
 - **Haptics:** platform `KEYBOARD_TAP`, which follows the system touch-feedback setting.

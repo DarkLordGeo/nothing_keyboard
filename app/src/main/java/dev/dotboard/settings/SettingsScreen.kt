@@ -179,6 +179,23 @@ fun SettingsScreen(repository: SettingsRepository) {
             }
 
             item {
+                Section(stringResource(R.string.section_emoji), footer = stringResource(R.string.emoji_style_footer)) {
+                    Column(Modifier.padding(horizontal = RowPaddingH, vertical = 12.dp)) {
+                        Text(stringResource(R.string.pref_emoji_style), style = MaterialTheme.typography.bodyLarge)
+                        Spacer(Modifier.size(10.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SelectPill(stringResource(R.string.emoji_style_system), s.emojiStyle != "fluent", true) {
+                                scope.launch { repository.setEmojiStyle("system") }
+                            }
+                            SelectPill(stringResource(R.string.emoji_style_fluent), s.emojiStyle == "fluent", true) {
+                                scope.launch { repository.setEmojiStyle("fluent") }
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
                 Section(stringResource(R.string.section_haptics)) {
                     ToggleRow(
                         title = stringResource(R.string.pref_haptics),

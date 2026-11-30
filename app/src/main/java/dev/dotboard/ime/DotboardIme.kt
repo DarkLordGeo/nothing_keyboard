@@ -256,6 +256,7 @@ class DotboardIme : InputMethodService(), KeyboardView.Listener, ToolbarView.Lis
         applyTheme(theme)
         keyboardView?.keyPreviewEnabled = settings.keyPopupEnabled && !mode.isSensitive
         toolbar?.config = toolbarConfig()
+        emojiPanel?.emojiStyle = settings.emojiStyle
         window?.window?.let { w ->
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                 @Suppress("DEPRECATION")
