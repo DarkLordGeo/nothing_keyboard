@@ -60,6 +60,7 @@ object KeyboardTokens {
     const val TOOLBAR_HEIGHT_DP = 46f
     const val CHIP_INSET_V_DP = 6f
     const val PASTE_PILL_WIDTH_DP = 92f
+    const val SELECT_ALL_PILL_WIDTH_DP = 96f
     const val TOOLBAR_TEXT_DP = 14f
     const val TOOLBAR_ICON_DP = 18f
     const val DISABLED_ALPHA = 0.38f

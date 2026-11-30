@@ -437,6 +437,17 @@ class DotboardIme : InputMethodService(), KeyboardView.Listener, ToolbarView.Lis
         }
     }
 
+    override fun onClearClipboard() {
+        val cm = getSystemService(android.content.ClipboardManager::class.java) ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            cm.clearPrimaryClip()
+        } else {
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("", ""))
+        }
+        haptic(long = false)
+        clipboard.refresh()
+    }
+
     private fun copyToClipboard(text: String) {
         val cm = getSystemService(android.content.ClipboardManager::class.java) ?: return
         cm.setPrimaryClip(android.content.ClipData.newPlainText("Dotboard", text))

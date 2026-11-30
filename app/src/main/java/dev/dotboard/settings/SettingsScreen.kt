@@ -201,6 +201,8 @@ fun SettingsScreen(repository: SettingsRepository) {
                         subtitle = stringResource(R.string.pref_paste_desc),
                         checked = s.pasteButtonEnabled,
                     ) { scope.launch { repository.setPasteButtonEnabled(it) } }
+                    RowDivider()
+                    ClearClipboardRow()
                 }
             }
 
@@ -558,6 +560,32 @@ private fun PillButton(label: String, enabled: Boolean, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Text(label, color = if (enabled) cs.surface else cs.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
+private fun ClearClipboardRow() {
+    val context = LocalContext.current
+    var cleared by remember { mutableStateOf(false) }
+    LaunchedEffect(cleared) { if (cleared) { delay(1600); cleared = false } }
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = RowMinHeight).padding(horizontal = RowPaddingH, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.pref_clear_clip), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.pref_clear_clip_desc), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(12.dp))
+        PillButton(stringResource(if (cleared) R.string.pref_clear_clip_done else R.string.pref_clear_clip_action), enabled = !cleared) {
+            val cm = context.getSystemService(android.content.ClipboardManager::class.java)
+            if (cm != null) {
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) cm.clearPrimaryClip()
+                else cm.setPrimaryClip(android.content.ClipData.newPlainText("", ""))
+            }
+            cleared = true
+        }
     }
 }
 

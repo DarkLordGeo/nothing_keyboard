@@ -30,7 +30,7 @@ data class ToolbarConfig(val showStrip: Boolean, val showPaste: Boolean) {
 }
 
 /**
- * The utility row above the keys: clipboard strip (latest clip preview, tap to paste, × to hide)
+ * The utility row above the keys: clipboard strip (latest clip preview, tap to paste, × to clear)
  * and the dedicated Paste button. Settings are reached from the launcher or by long-pressing ?123.
  */
 @SuppressLint("ViewConstructor")
@@ -40,6 +40,9 @@ class ToolbarView(context: Context, private val listener: Listener) : View(conte
         fun onPasteClipboard(fromStrip: Boolean)
         fun onToolbarPress()
         fun onSelectionAction(action: SelectionAction)
+
+        /** × on the strip: empty the system clipboard. */
+        fun onClearClipboard()
     }
 
     private val d = resources.displayMetrics.density
@@ -168,6 +171,7 @@ class ToolbarView(context: Context, private val listener: Listener) : View(conte
 
     private val height0 = (KeyboardTokens.TOOLBAR_HEIGHT_DP * d).roundToInt()
     private val pasteRect = RectF()
+    private val selectAllRect = RectF()
     private val chipRect = RectF()
     private val closeRect = RectF()
 
@@ -181,13 +185,18 @@ class ToolbarView(context: Context, private val listener: Listener) : View(conte
         val edge = (KeyboardTokens.PAD_H_DP + KeyboardTokens.GAP_H_DP / 2f) * d
         val top = KeyboardTokens.CHIP_INSET_V_DP * d
         val bottom = h - KeyboardTokens.CHIP_INSET_V_DP * d * 0.5f
+        val gap = KeyboardTokens.GAP_H_DP * d
+        var right = width - edge
         if (config.showPaste) {
-            pasteRect.set(width - edge - KeyboardTokens.PASTE_PILL_WIDTH_DP * d, top, width - edge, bottom)
+            pasteRect.set(right - KeyboardTokens.PASTE_PILL_WIDTH_DP * d, top, right, bottom)
+            right = pasteRect.left - gap
         } else {
             pasteRect.setEmpty()
         }
+        // "Select all" always sits immediately left of Paste (or at the right edge without it).
+        selectAllRect.set(right - KeyboardTokens.SELECT_ALL_PILL_WIDTH_DP * d, top, right, bottom)
+        right = selectAllRect.left - gap
         if (config.showStrip) {
-            val right = if (config.showPaste) pasteRect.left - KeyboardTokens.GAP_H_DP * d else width - edge
             chipRect.set(edge, top, right, bottom)
             closeRect.set(chipRect.right - chipRect.height() * 1.1f, chipRect.top, chipRect.right, chipRect.bottom)
         } else {
@@ -223,10 +232,23 @@ class ToolbarView(context: Context, private val listener: Listener) : View(conte
             return
         }
         if (config.showStrip) drawStrip(canvas, t)
+        drawSelectAllPill(canvas, t)
         if (config.showPaste) drawPastePill(canvas, t)
     }
 
     private fun alphaFor(enabled: Boolean) = if (enabled) 255 else (255 * KeyboardTokens.DISABLED_ALPHA).toInt()
+
+    private fun drawSelectAllPill(canvas: Canvas, t: KeyboardTheme) {
+        val r = selectAllRect
+        fill.color = if (pressed == SELECT_ALL) t.functionKeyPressed else t.functionKey
+        canvas.drawRoundRect(r, r.height() / 2f, r.height() / 2f, fill)
+        pillText.color = t.functionKeyText
+        pillText.alpha = 255
+        val label = context.getString(R.string.sel_select_all)
+        val shown = TextUtils.ellipsize(label, pillText, r.width() - 12f * d, TextUtils.TruncateAt.END)
+        val baseline = r.centerY() - (pillText.fontMetrics.ascent + pillText.fontMetrics.descent) / 2f
+        canvas.drawText(shown, 0, shown.length, r.centerX() - pillText.measureText(shown, 0, shown.length) / 2f, baseline, pillText)
+    }
 
     private fun drawPastePill(canvas: Canvas, t: KeyboardTheme) {
         val r = pasteRect
@@ -323,6 +345,7 @@ class ToolbarView(context: Context, private val listener: Listener) : View(conte
     }
 
     private fun hitNormal(x: Float, y: Float): Int = when {
+        selectAllRect.contains(x, y) -> SELECT_ALL
         config.showPaste && pasteRect.contains(x, y) -> PASTE
         config.showStrip && showsPreview && closeRect.contains(x, y) -> CLOSE
         config.showStrip && chipRect.contains(x, y) -> CHIP
@@ -358,13 +381,10 @@ class ToolbarView(context: Context, private val listener: Listener) : View(conte
             return
         }
         when (target) {
+            SELECT_ALL -> listener.onSelectionAction(SelectionAction.SELECT_ALL)
             PASTE -> listener.onPasteClipboard(fromStrip = false)
             CHIP -> if (showsPreview) listener.onPasteClipboard(fromStrip = true)
-            CLOSE -> {
-                dismissedText = clip.text
-                invalidate()
-                accessibility.invalidateRoot()
-            }
+            CLOSE -> listener.onClearClipboard()
         }
     }
 
@@ -386,6 +406,7 @@ class ToolbarView(context: Context, private val listener: Listener) : View(conte
             }
             if (config.showStrip) ids.add(CHIP)
             if (config.showStrip && showsPreview) ids.add(CLOSE)
+            ids.add(SELECT_ALL)
             if (config.showPaste) ids.add(PASTE)
         }
 
@@ -405,7 +426,8 @@ class ToolbarView(context: Context, private val listener: Listener) : View(conte
             }
             val (rect, desc) = when (id) {
                 PASTE -> pasteRect to context.getString(R.string.a11y_paste)
-                CLOSE -> closeRect to context.getString(R.string.a11y_hide_clip)
+                SELECT_ALL -> selectAllRect to context.getString(R.string.sel_select_all)
+                CLOSE -> closeRect to context.getString(R.string.a11y_clear_clip)
                 CHIP -> chipRect to when {
                     !showsPreview -> context.getString(R.string.clip_empty)
                     sensitiveField || clip.isSensitive -> context.getString(R.string.clip_sensitive)
@@ -436,6 +458,7 @@ class ToolbarView(context: Context, private val listener: Listener) : View(conte
         const val CHIP = 1
         const val CLOSE = 2
         const val PASTE = 3
+        const val SELECT_ALL = 4
         const val ACTION_BASE = 10
     }
 }

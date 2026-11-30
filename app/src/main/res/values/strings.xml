@@ -38,8 +38,12 @@
     <string name="pref_haptics">Haptic feedback</string>
     <string name="pref_haptics_desc">Short tap on every key. Follows the system touch-vibration setting.</string>
     <string name="pref_strip">Clipboard strip</string>
-    <string name="pref_strip_desc">Shows the latest copied text above the keys. Tap it to paste.</string>
+    <string name="pref_strip_desc">Shows the latest copied text above the keys. Tap it to paste, × to clear the clipboard.</string>
     <string name="pref_paste">Paste button</string>
+    <string name="pref_clear_clip">Clear clipboard</string>
+    <string name="pref_clear_clip_desc">Empties the phone\'s clipboard. Also available with × on the strip.</string>
+    <string name="pref_clear_clip_action">Clear</string>
+    <string name="pref_clear_clip_done">Cleared ✓</string>
     <string name="pref_paste_desc">A dedicated button that pastes the clipboard.</string>
     <string name="clipboard_privacy">The clipboard is only read while the keyboard is open. Previews are hidden in password fields and for content marked sensitive. Nothing is stored, logged or uploaded.</string>
     <string name="pref_popup">Key pop-up</string>
@@ -78,6 +82,6 @@
     <string name="a11y_letters">Letters</string>
     <string name="a11y_language">Switch language</string>
     <string name="a11y_paste">Paste</string>
-    <string name="a11y_hide_clip">Hide clipboard preview</string>
+    <string name="a11y_clear_clip">Clear clipboard</string>
     <string name="a11y_paste_clip">Paste: %1$s</string>
 </resources>
