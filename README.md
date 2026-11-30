@@ -96,6 +96,7 @@ tools/generate_sounds.py   original click synthesiser (regenerates res/raw)
 ## Known limitations
 
 - No word suggestions or autocorrect, swipe typing, emoji panel or clipboard history. All of these are intentionally out of scope for v1.
+- TrackPoint cursor movement and the selection toolbar are implemented but were not fully verified on the device; the phone went back to the home screen mid-test.
 - Landscape layout is implemented (shorter rows, side cutout padding) but was **not** tested on the device, because rotating requires changing a system setting.
 - On light themes Android 16 draws its own faint contrast tint behind the navigation buttons. Disabling it made the IME window extend under the nav bar, so it's left on.
 - Georgian is offered inside Dotboard rather than as separate system "subtypes", so Android's language settings show Dotboard without languages.

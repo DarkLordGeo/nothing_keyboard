@@ -60,6 +60,7 @@
     <string name="sel_select_all">Select all</string>
     <string name="sel_cut">Cut</string>
     <string name="sel_copy">Copy</string>
+    <string name="sel_copied">Copied ✓</string>
     <string name="paste_done">Pasted</string>
     <string name="clip_empty">Clipboard is empty</string>
     <string name="clip_hidden">Clipboard hidden</string>

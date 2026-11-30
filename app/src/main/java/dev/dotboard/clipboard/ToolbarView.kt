@@ -93,6 +93,16 @@ class ToolbarView(context: Context, private val listener: Listener) : View(conte
             if (!sensitiveField) add(SelectionAction.COPY)
         }
     private val actionRects = Array(4) { RectF() }
+    private var confirmed: SelectionAction? = null
+    private var confirmedUntil = 0L
+
+    /** Brief "Copied ✓" on the pressed action so the user knows it worked. */
+    fun confirm(action: SelectionAction) {
+        confirmed = action
+        confirmedUntil = SystemClock.uptimeMillis() + KeyboardTokens.CONFIRM_FLASH_MS
+        invalidate()
+        postDelayed({ invalidate() }, KeyboardTokens.CONFIRM_FLASH_MS + 16)
+    }
 
     private fun layoutActions(actions: List<SelectionAction>) {
         val edge = (KeyboardTokens.PAD_H_DP + KeyboardTokens.GAP_H_DP / 2f) * d
@@ -120,7 +130,8 @@ class ToolbarView(context: Context, private val listener: Listener) : View(conte
             canvas.drawRoundRect(r, r.height() / 2f, r.height() / 2f, fill)
             pillText.color = if (primary) t.actionKeyText else t.functionKeyText
             pillText.alpha = 255
-            val label = context.getString(a.label)
+            val confirming = confirmed == a && SystemClock.uptimeMillis() < confirmedUntil
+            val label = if (confirming) context.getString(R.string.sel_copied) else context.getString(a.label)
             val shown = TextUtils.ellipsize(label, pillText, r.width() - 12f * d, TextUtils.TruncateAt.END)
             val baseline = r.centerY() - (pillText.fontMetrics.ascent + pillText.fontMetrics.descent) / 2f
             canvas.drawText(shown, 0, shown.length, r.centerX() - pillText.measureText(shown, 0, shown.length) / 2f, baseline, pillText)

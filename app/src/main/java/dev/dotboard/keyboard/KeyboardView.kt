@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -165,7 +166,10 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     private var nubValid = false
     private var nubX = 0f
     private var nubY = 0f
-    private val nubRadius = 8.5f * d
+    private val nubRadius = 9.5f * d
+    /** Radius of the scoop cut out of the G, H and B corners (the well the nub sits in). */
+    private val notchRadius = 14f * d
+    private val notchPath = Path()
     private val nubHitRadius = 17f * d
     private var stickPointerId = -1
     private var stickDx = 0f
@@ -183,22 +187,39 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         val h = row1Start + 5
         val b = row2Start + 5 // shift z x c v [b]
         if (h >= keys.size || b >= keys.size) return
+        // Exact meeting point of the three keys: G/H boundary horizontally, row gap vertically.
         nubX = (keyRects[g].right + keyRects[h].left) / 2f
         nubY = (keyRects[g].bottom + keyRects[b].top) / 2f
+        notchPath.reset()
+        notchPath.addCircle(nubX, nubY, notchRadius, Path.Direction.CW)
         nubValid = true
     }
 
     private fun drawTrackPoint(canvas: Canvas, t: KeyboardTheme) {
         val active = stickPointerId != -1
+        // Recessed well: a slightly darker socket with a soft inner rim, like the keyboard deck.
+        nubPaint.color = blend(t.background, Color.BLACK, 0.45f)
+        canvas.drawCircle(nubX, nubY, notchRadius - 1.5f * d, nubPaint)
+        nubPaint.color = 0x22FFFFFF
+        nubPaint.style = Paint.Style.STROKE
+        nubPaint.strokeWidth = 0.8f * d
+        canvas.drawCircle(nubX, nubY, notchRadius - 1.5f * d, nubPaint)
+        nubPaint.style = Paint.Style.FILL
         // Tilt the cap slightly toward the push direction for a physical feel.
         val mag = kotlin.math.hypot(stickDx, stickDy)
         val tilt = if (active && mag > 0f) minOf(2f * d, mag * 0.08f) / mag else 0f
         val cx = nubX + stickDx * tilt
         val cy = nubY + stickDy * tilt
+        // Cast shadow, then the cap, then its dark border ring.
         nubPaint.color = 0x99000000.toInt()
-        canvas.drawCircle(nubX, nubY + 1f * d, nubRadius + 2.2f * d, nubPaint)
-        nubPaint.color = if (active) 0xFFF0332A.toInt() else 0xFFD11F19.toInt()
+        canvas.drawCircle(cx, cy + 1.4f * d, nubRadius + 0.6f * d, nubPaint)
+        nubPaint.color = if (active) 0xFFF0332A.toInt() else 0xFFD9271F.toInt()
         canvas.drawCircle(cx, cy, nubRadius, nubPaint)
+        nubPaint.color = 0xFF7A1410.toInt()
+        nubPaint.style = Paint.Style.STROKE
+        nubPaint.strokeWidth = 1.1f * d
+        canvas.drawCircle(cx, cy, nubRadius - 0.55f * d, nubPaint)
+        nubPaint.style = Paint.Style.FILL
         // Rubber texture: a small grid of darker dots clipped to the cap.
         nubPaint.color = 0x40000000
         val step = 2.6f * d
@@ -314,6 +335,9 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         var animating = false
         val waveOn = (t.lighting == Lighting.WAVE || t.lighting == Lighting.BREATHING) && animationsEnabled
         val fadeMs = if (t.reactive) KeyboardTokens.REACTIVE_FADE_MS else RELEASE_FADE_MS
+        val scooped = t.trackPoint && nubValid
+        val keysSave = canvas.save()
+        if (scooped) canvas.clipOutPath(notchPath)
         for (i in keys.indices) {
             val k = keys[i]
             val r = keyRects[i]
@@ -357,7 +381,8 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             }
             drawKeyContent(canvas, k, r, t)
         }
-        if (t.trackPoint && nubValid) drawTrackPoint(canvas, t)
+        canvas.restoreToCount(keysSave)
+        if (scooped) drawTrackPoint(canvas, t)
         when {
             animating || (t.reactive && anyRippleAlive(now)) -> postInvalidateOnAnimation()
             // Ambient wave: ~30 fps is plenty for a slow hue drift and halves the cost.

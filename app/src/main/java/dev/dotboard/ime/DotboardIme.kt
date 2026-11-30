@@ -398,17 +398,48 @@ class DotboardIme : InputMethodService(), KeyboardView.Listener, ToolbarView.Lis
         ic.sendKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, code, 0, meta))
     }
 
+    /**
+     * Selection actions are performed by the keyboard itself instead of being delegated to the
+     * app (performContextMenuAction), because apps implement those inconsistently — some treat
+     * "cut" as copy, Compose fields may ignore them. Plain InputConnection calls behave the same
+     * everywhere.
+     */
     override fun onSelectionAction(action: ToolbarView.SelectionAction) {
         val ic = currentInputConnection ?: return
-        ic.performContextMenuAction(
-            when (action) {
-                ToolbarView.SelectionAction.SELECT_ALL -> android.R.id.selectAll
-                ToolbarView.SelectionAction.CUT -> android.R.id.cut
-                ToolbarView.SelectionAction.COPY -> android.R.id.copy
-                ToolbarView.SelectionAction.PASTE -> android.R.id.paste
-            },
-        )
-        if (action == ToolbarView.SelectionAction.COPY || action == ToolbarView.SelectionAction.CUT) toolbar?.flashPasted()
+        when (action) {
+            ToolbarView.SelectionAction.SELECT_ALL -> {
+                val extracted = ic.getExtractedText(android.view.inputmethod.ExtractedTextRequest(), 0)
+                val length = extracted?.text?.length
+                if (length != null && extracted.partialStartOffset < 0) {
+                    ic.setSelection(0, length)
+                } else {
+                    ic.performContextMenuAction(android.R.id.selectAll)
+                }
+            }
+            ToolbarView.SelectionAction.COPY -> {
+                val selected = ic.getSelectedText(0)?.toString()
+                if (!selected.isNullOrEmpty()) {
+                    copyToClipboard(selected)
+                    toolbar?.confirm(action)
+                }
+            }
+            ToolbarView.SelectionAction.CUT -> {
+                val selected = ic.getSelectedText(0)?.toString()
+                if (!selected.isNullOrEmpty()) {
+                    copyToClipboard(selected)
+                    ic.commitText("", 1) // replaces (deletes) the selection
+                }
+            }
+            ToolbarView.SelectionAction.PASTE -> {
+                val text = clipboard.currentText()
+                if (!text.isNullOrEmpty()) ic.commitText(text, 1) // replaces the selection
+            }
+        }
+    }
+
+    private fun copyToClipboard(text: String) {
+        val cm = getSystemService(android.content.ClipboardManager::class.java) ?: return
+        cm.setPrimaryClip(android.content.ClipData.newPlainText("Dotboard", text))
     }
 
     override fun onShiftReleased(chorded: Boolean) {
